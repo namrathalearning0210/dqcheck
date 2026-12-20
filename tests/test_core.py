@@ -1,5 +1,6 @@
 import pandas as pd
-from dqcheck import check_dataframe
+from dqcheck import check_dataframe, to_markdown
+from dqcheck.core import Issue
 
 
 def checks(issues):
@@ -36,3 +37,26 @@ def test_outliers():
 
 def test_empty():
     assert checks(check_dataframe(pd.DataFrame())) == {"empty"}
+
+
+def test_markdown_keeps_multiline_findings_in_one_row():
+    df = pd.DataFrame({"amount": [10, 20]})
+    issue = Issue(
+        "warn", "example", "cost|centre\r\n(USD)",
+        "Expected north|south.\nFound west.\rCheck the label.",
+    )
+
+    report = to_markdown(df, [issue])
+
+    table_body = report.split("|---|---|---|---|\n", 1)[1]
+    assert table_body.splitlines() == [
+        r"| warn | example | cost\|centre (USD) | Expected north\|south. Found west. Check the label. |"
+    ]
+
+
+def test_markdown_preserves_backslash_before_a_pipe():
+    df = pd.DataFrame({r"cost\|centre": [10, 20]})
+    issue = Issue("warn", "example", df.columns[0], "Check the column.")
+
+    expected = r"| warn | example | cost\\\|centre | Check the column. |"
+    assert expected in to_markdown(df, [issue]).splitlines()

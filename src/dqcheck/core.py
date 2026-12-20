@@ -1,6 +1,7 @@
 """Core data-quality checks. Each check returns a list of Issue objects."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import List, Optional
 
@@ -85,6 +86,12 @@ def check_dataframe(
     return issues
 
 
+def _markdown_cell(value: object) -> str:
+    text = re.sub(r"\r\n?|\n", " ", str(value))
+    # Keep any literal backslashes immediately before the escaped table delimiter.
+    return re.sub(r"(?<!\\)(\\*)\|", lambda match: match[1] * 2 + r"\|", text)
+
+
 def to_markdown(df: pd.DataFrame, issues: List[Issue], source: str = "dataset") -> str:
     """Render a Markdown report."""
     lines = [
@@ -100,5 +107,7 @@ def to_markdown(df: pd.DataFrame, issues: List[Issue], source: str = "dataset") 
         return "\n".join(lines)
     lines += ["| Severity | Check | Column | Details |", "|---|---|---|---|"]
     for i in sorted(issues, key=lambda x: -SEVERITY_ORDER[x.severity]):
-        lines.append(f"| {i.severity} | {i.check} | {i.column or '-'} | {i.message} |")
+        column = _markdown_cell(i.column or "-")
+        details = _markdown_cell(i.message)
+        lines.append(f"| {i.severity} | {i.check} | {column} | {details} |")
     return "\n".join(lines)

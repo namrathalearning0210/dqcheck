@@ -65,6 +65,9 @@ After checkout and Python setup, add these steps to a job that has access to you
 - run: dqcheck data/orders.csv --key order_id --fail-on warn
 ```
 
+In report tables, pipes in column names and details are escaped, and line breaks become spaces.
+Exit codes and check results are unchanged.
+
 Reports can include column names, file paths and constant values. Keep private data out of public CI logs and issue reports.
 
 ## Use from Python

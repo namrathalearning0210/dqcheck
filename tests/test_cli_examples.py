@@ -46,3 +46,20 @@ class ExampleTests(unittest.TestCase):
                                           '--fail-on', 'never')
         self.assertEqual(status, 0)
         self.assertIn('key_missing', report)
+
+    def test_report_escapes_a_pipe_in_a_csv_header(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'orders.csv'
+            path.write_text('id,cost|centre\n1,10\n2,\n3,30\n', encoding='utf-8')
+            report = path.with_suffix('.md')
+
+            self.assertEqual(self.run_example(str(path))[0], 0)
+            status, text = self.run_example(str(path), '--fail-on', 'warn',
+                                            '--output', str(report))
+
+            self.assertEqual(status, 1)
+            self.assertIn(
+                r'| warn | high_nulls | cost\|centre | 33.3% null (limit 20%). |',
+                text.splitlines(),
+            )
+            self.assertEqual(report.read_text(encoding='utf-8'), text.rstrip('\n'))
