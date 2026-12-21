@@ -4,6 +4,10 @@
 
 **Check a CSV or Excel export before it reaches a dashboard.** Get a Markdown report for review and a process exit code for your pipeline. No configuration file required.
 
+**[Try six examples in your browser](https://namrathalearning0210.github.io/dqcheck/)** · [Download and reproduce the checks](https://github.com/namrathalearning0210/dqcheck/blob/main/USE_CASES.md) · [Find a first contribution](https://github.com/namrathalearning0210/dqcheck/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
+
+Start with [a duplicate order](https://namrathalearning0210.github.io/dqcheck/#orders) or [a missing supplier lot](https://namrathalearning0210.github.io/dqcheck/#lots). Switch to **Corrected** to see why the check passes. If dqcheck helps you catch a problem, star this repository to find it again.
+
 ## Catch a duplicate that looks like two sales
 
 [Four sample orders](examples/orders.csv) contain a repeated order ID. The amounts differ, so every row looks unique. If the source promises one row per order, the key check catches the problem.
