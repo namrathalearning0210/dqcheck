@@ -23,6 +23,16 @@ def test_high_nulls_and_all_null():
     assert {"high_nulls", "all_null"} <= c
 
 
+def test_high_nulls_only_above_threshold():
+    df = pd.DataFrame({"id": [1, 2, 3, 4, 5], "amount": [10, 20, None, 40, 50]})
+
+    at_limit = check_dataframe(df, max_null_pct=20)
+    assert "high_nulls" not in checks(at_limit)
+
+    above_limit = check_dataframe(df, max_null_pct=19)
+    assert [i.column for i in above_limit if i.check == "high_nulls"] == ["amount"]
+
+
 def test_whitespace_and_numeric_text():
     df = pd.DataFrame({"a": [" x", "y", "z"], "n": ["1", "2", "3"]})
     c = checks(check_dataframe(df))
