@@ -25,7 +25,11 @@ def main(argv=None) -> int:
     p.add_argument("--output", help="Write the Markdown report to this file")
     args = p.parse_args(argv)
 
-    df = _load(args.file)
+    try:
+        df = _load(args.file)
+    except FileNotFoundError:
+        print(f"dqcheck: File not found: {args.file}", file=sys.stderr)
+        return 2
     key = [k.strip() for k in args.key.split(",")] if args.key else None
     issues = check_dataframe(df, key=key, max_null_pct=args.max_null_pct, outlier_iqr=args.outlier_iqr)
     report = to_markdown(df, issues, source=args.file)

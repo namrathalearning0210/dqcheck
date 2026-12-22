@@ -60,6 +60,8 @@ dqcheck sales.xlsx --max-null-pct 10 --fail-on warn --output report.md
 
 For CSV alone, install with `python -m pip install -e .`. Excel support adds openpyxl for .xlsx files.
 
+If the input file is missing, dqcheck prints the path to stderr and exits with code 2 without writing a report. This also applies with `--fail-on never`, which only affects completed scans.
+
 ## Use in GitHub Actions
 
 After checkout and Python setup, add these steps to a job that has access to your export. Replace the sample path and key with your own.
